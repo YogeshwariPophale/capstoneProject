@@ -1,0 +1,9 @@
+model,direction,actual_state,errors,count,error_rate
+logistic_regression,N,Free,2881,69343,0.04154709199198189
+logistic_regression,N,Moderate,270,2005,0.13466334164588528
+logistic_regression,N,Severe,61,179,0.3407821229050279
+logistic_regression,N,Slight,568,1150,0.49391304347826087
+logistic_regression,S,Free,2834,73359,0.038631933368775476
+logistic_regression,S,Moderate,753,1628,0.46253071253071254
+logistic_regression,S,Severe,124,697,0.17790530846484937
+logistic_regression,S,Slight,594,1639,0.3624161073825503

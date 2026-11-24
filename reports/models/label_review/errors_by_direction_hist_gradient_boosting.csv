@@ -1,0 +1,9 @@
+model,direction,actual_state,errors,count,error_rate
+hist_gradient_boosting,N,Free,2994,69343,0.043176672483163404
+hist_gradient_boosting,N,Moderate,306,2005,0.15261845386533665
+hist_gradient_boosting,N,Severe,33,179,0.18435754189944134
+hist_gradient_boosting,N,Slight,421,1150,0.3660869565217391
+hist_gradient_boosting,S,Free,2915,73359,0.03973609236767132
+hist_gradient_boosting,S,Moderate,714,1628,0.43857493857493857
+hist_gradient_boosting,S,Severe,112,697,0.1606886657101865
+hist_gradient_boosting,S,Slight,512,1639,0.312385600976205

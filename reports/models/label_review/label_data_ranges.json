@@ -1,0 +1,10 @@
+{
+  "speed_min": 3.0,
+  "speed_max": 86.5,
+  "flow_min": 0.0,
+  "flow_max": 1320.0,
+  "samples_min": 0.0,
+  "samples_max": 66.0,
+  "rows": 15563640,
+  "density_valid": 12531020
+}

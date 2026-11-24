@@ -1,0 +1,9 @@
+model,direction,actual_state,errors,count,error_rate
+persistence,N,Free,554,69343,0.00798927072667753
+persistence,N,Moderate,429,2005,0.2139650872817955
+persistence,N,Severe,56,179,0.3128491620111732
+persistence,N,Slight,664,1150,0.577391304347826
+persistence,S,Free,722,73359,0.009842009842009843
+persistence,S,Moderate,670,1628,0.41154791154791154
+persistence,S,Severe,197,697,0.28263988522238165
+persistence,S,Slight,884,1639,0.5393532641854789

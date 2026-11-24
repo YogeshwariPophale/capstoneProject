@@ -1,6 +1,6 @@
 # Modeling checkpoints
 
-Updated: November 1, 2026
+Updated: November 24, 2026
 
 This log records completed modeling milestones and the criteria for advancing to the next one.
 
@@ -72,4 +72,14 @@ This log records completed modeling milestones and the criteria for advancing to
 - Fitted estimators, shared metrics, confusion matrices, class prevalence, and a deterministic 150,000-row test prediction sample are saved under `reports/models/congestion_classifiers/`.
 - The speed-regression comparison remains separate because its continuous target and metrics cannot be compared directly with classification scores. Held-out test data were evaluated once and were not used for tuning.
 
-**Next:** validate or revise the speed-only proxy before presenting it as congestion ground truth; inspect false negatives and false alarms by direction, station, and time; update the final report with this classifier experiment and its limitations.
+**Status: completed for this run; reference-label validation remains unresolved**
+
+- Added `scripts/review_i5_congestion_labels.py` to reproduce classifier metric plots, class-recall plots, sample error summaries by direction/hour/station, raw-field ranges, and a candidate density-versus-speed cross-tab. The script reads saved model outputs and processed files; it does not retrain models.
+- Full-holdout comparison: Random Forest has highest macro-F1 (0.7273); HistGradientBoosting has highest balanced accuracy (0.7974). Best class recall is Persistence for Free (0.9908), HistGradientBoosting for Slight (0.6545) and Severe (0.8530), and Random Forest for Moderate (0.7493).
+- The deterministic 150,000-row test sample now has error slices by direction, hour, and station, with counts and error rates. These are labeled as sample-based; classifier headline metrics remain all-row holdout metrics.
+- The candidate density conversion yields 395 rows in the paper's 29–37, 37–50, and >50 vehicles/km/lane bands, out of 15,563,640 scanned rows; 3,032,620 rows have no calculable candidate density. This flags unresolved field units/lane conventions and is not evidence of validated density labels.
+- Added the generated results and conclusions report at `reports/models/label_review/phase3_analysis.md` and figures/CSVs alongside it.
+
+**Remaining external dependency:** obtain authoritative PeMS definitions for `total_flow` and `samples` and confirm the lane normalization before claiming reference-compatible density-plus-speed labels. Current classifier conclusions apply to the documented speed-only proxy.
+
+**Evidence:** `reports/models/label_review/phase3_analysis.md`, `density_speed_cross_tab.csv`, `label_data_ranges.json`, classifier metric and class-recall figures, direction/hour/station error CSVs, and the reproducible review script.

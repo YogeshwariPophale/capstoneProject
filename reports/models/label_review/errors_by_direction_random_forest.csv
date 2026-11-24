@@ -1,0 +1,9 @@
+model,direction,actual_state,errors,count,error_rate
+random_forest,N,Free,837,69343,0.012070432487778147
+random_forest,N,Moderate,321,2005,0.1600997506234414
+random_forest,N,Severe,44,179,0.24581005586592178
+random_forest,N,Slight,593,1150,0.5156521739130435
+random_forest,S,Free,1079,73359,0.014708488392698919
+random_forest,S,Moderate,593,1628,0.3642506142506142
+random_forest,S,Severe,144,697,0.2065997130559541
+random_forest,S,Slight,786,1639,0.4795607077486272

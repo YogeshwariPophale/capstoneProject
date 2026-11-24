@@ -2,7 +2,7 @@
 
 This project uses Caltrans PeMS Station 5-Minute observations. The current working dataset is **District 12, freeway 5 (I-5), both N and S directions, January 1–September 30, 2026**, with all lane/station types retained at this acquisition stage. The district daily source files cover District 12 roads generally; the reproducible processing script filters them to I-5.
 
-## Current phase: build and evaluate the first speed forecast
+## Current phase: forecast and classifier evaluation
 
 - Raw daily text files are preserved unchanged in `data/raw/d12/2026-01-01_to_2026-09-30/`.
 - Run `scripts/build_i5_d12_dataset.py` to produce monthly compressed CSVs in `data/processed/d12_i5_2026-01_to_2026-09/`.
@@ -31,6 +31,15 @@ Run the initial model with `python scripts/train_i5_d12_speed_forecast.py`. See 
 Run the separate 15-minute congestion classification experiment with `python scripts/train_i5_d12_congestion_classifiers.py`. The script rebuilds eligible windows directly from the processed monthly data and does not import the speed-regression trainer. It trains persistence, Logistic Regression, Random Forest, and HistGradientBoosting classifiers on the same features, cohort, quality rule, and chronological splits. Results and each fitted estimator are written under `reports/models/congestion_classifiers/`. The paper's speed bands overlap and also depend on density; this run uses an explicitly documented speed-only proxy with severe-first precedence. Treat its scores as exploratory until the label definition is validated against PeMS measurement conventions.
 
 See `reports/models/checkpoints.md` for completed modeling milestones and the next evaluation and labeling checkpoints.
+
+The Phase 3 follow-up report is `reports/models/label_review/phase3_analysis.md`. Regenerate its evidence and figures with:
+
+```powershell
+python scripts/review_i5_congestion_labels.py data/processed/d12_i5_2026-01_to_2026-09 `
+  --predictions reports/models/congestion_classifiers/i5_d12_congestion_15m_test_predictions_sample.csv
+```
+
+This scans the processed monthly files in chunks, derives the candidate density-versus-speed cross-tab and field ranges, computes prediction-sample error slices by direction/hour/station, and generates comparison figures from saved all-row metrics. It does not retrain models. Sample-based slices and full-holdout metrics are labeled separately; the density calculation remains a sensitivity diagnostic pending source-field convention validation.
 
 The full holdout error review is `reports/models/i5_d12_forecast_error_review.md`; subgroup metrics, the largest-error table, and the reproducible evaluator are saved alongside it.
 
