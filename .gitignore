@@ -5,3 +5,4 @@
 
 # Temporary rendering and visual QA artifacts.
 /reports/template_inspection/
+/.presentation_build/
