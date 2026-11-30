@@ -76,3 +76,7 @@ With no selector, the script opens a file picker for one file. It includes reusa
 ## Research reference
 
 Lopez-Garcia, P., Onieva, E., Osaba, E., Masegosa, A. D., & Perallos, A. (2016). “A Hybrid Method for Short-Term Traffic Congestion Forecasting Using Genetic Algorithms and Cross Entropy.” *IEEE Transactions on Intelligent Transportation Systems*, 17(2), 557-567. https://doi.org/10.1109/TITS.2015.2491365
+
+## Final project report
+
+The expanded, editable project report is [Final Project Report.docx](Final%20Project%20Report.docx). It documents the acquisition and filtering phases, exploratory analysis, model setup, validation and test results, error reviews, limitations, and evidence-based conclusions. Rebuild it from the project template and saved analysis outputs with `python scripts/build_final_project_report.py`. The report keeps figures as standalone visuals and maps each phase to its source code and evidence files.
