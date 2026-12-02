@@ -30,3 +30,11 @@ The table's intervals meet or overlap at boundaries, and the table/caption alone
 - The paper's method is a hierarchical fuzzy-rule-based system optimized with a Genetic Algorithm/Cross-Entropy hybrid (GACE); this project proposal instead plans persistence, Logistic Regression, and Random Forest comparisons.
 - The paper describes random 10-fold cross-validation and a training-set reduction procedure. The current project plans chronological splits, so it is an adaptation rather than an exact replication.
 
+
+## Official 5-minute lane field interpretation (2026-12-02)
+
+The official Caltrans PeMS 5-minute field specification defines Samples as the station's received sample count across all lanes and Total Flow as five-minute flow summed across lanes. It also documents repeating per-lane Samples, Flow, Avg Speed, and Observed fields. The processed 52-field export consists of 12 station fields plus eight five-field lane groups, including occupancy. The corrected cohort audit confirms station Samples exactly equals the lane sample sum and station Total Flow exactly equals the lane flow sum (within 0.1) on all 15,563,640 matched-mainline rows.
+
+The earlier ten-groups-of-four header mapping was incorrect. It did not affect the previously trained models because they consume station-level fields, but it invalidated the earlier density formula and count. The replacement density sensitivity uses each available lane's flow multiplied by 12 and divided by lane speed converted to km/h, then averages available lane densities at the station. This method is dimensionally consistent with veh/km/lane under the PeMS lane flow definition; the lane-to-station average is an explicit project choice rather than a procedure specified in the 2016 paper. Candidate counts are descriptive only and have not been evaluated as a classifier target.
+
+Source: Caltrans PeMS, Traffic Data Downloads, Data Format & Field Specifications, https://pems.dot.ca.gov/?dnode=pass (accessed December 2, 2026).

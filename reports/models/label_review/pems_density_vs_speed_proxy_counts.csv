@@ -1,0 +1,11 @@
+target,class,rows
+"Paper-convention candidate, quality >=90%",Free,8487311
+"Paper-convention candidate, quality >=90%",Slight,13800
+"Paper-convention candidate, quality >=90%",Moderate,24185
+"Paper-convention candidate, quality >=90%",Severe,8500
+"Paper-convention candidate, quality >=90%",Missing,0
+"Speed-only proxy, quality >=90%",Free,8094617
+"Speed-only proxy, quality >=90%",Slight,184575
+"Speed-only proxy, quality >=90%",Moderate,199098
+"Speed-only proxy, quality >=90%",Severe,55506
+"Speed-only proxy, quality >=90%",Missing,0

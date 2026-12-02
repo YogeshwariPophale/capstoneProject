@@ -22,8 +22,8 @@ BASE_COLUMNS = [
     "station_length", "samples", "percent_observed", "total_flow",
     "avg_occupancy", "avg_speed",
 ]
-LANE_COLUMNS = [f"lane_{n}_{field}" for n in range(1, 11)
-                for field in ("samples", "flow", "avg_occupancy", "avg_speed")]
+LANE_COLUMNS = [f"lane_{n}_{field}" for n in range(1, 9)
+                for field in ("samples", "flow", "avg_occupancy", "avg_speed", "observed")]
 COLUMNS = BASE_COLUMNS + LANE_COLUMNS
 DATE_RE = re.compile(r"_(\d{4})_(\d{2})_(\d{2})\.txt$")
 
@@ -155,7 +155,7 @@ def main() -> None:
         "malformed_examples_capped_at_100": malformed_examples,
         "outputs": output_files,
         "processing_notes": ["Source files were not modified.", "Output is gzip-compressed CSV, not Excel.",
-                             "All 52 fields are retained; header names identify ten lane groups.",
+                             "All 52 fields are retained; the 40 lane fields are eight groups of samples, flow, occupancy, speed, and observed status.",
                              "Monthly files contain concatenated valid gzip members in date order.",
                              "Missing dates reflect the provided folder only and are not proof that PeMS lacks those dates."],
     }

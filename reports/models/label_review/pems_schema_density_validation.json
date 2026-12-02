@@ -1,0 +1,50 @@
+{
+  "source_files": [
+    "i5_d12_station_5min_2026-01.csv.gz",
+    "i5_d12_station_5min_2026-02.csv.gz",
+    "i5_d12_station_5min_2026-03.csv.gz",
+    "i5_d12_station_5min_2026-04.csv.gz",
+    "i5_d12_station_5min_2026-05.csv.gz",
+    "i5_d12_station_5min_2026-06.csv.gz",
+    "i5_d12_station_5min_2026-07.csv.gz",
+    "i5_d12_station_5min_2026-08.csv.gz",
+    "i5_d12_station_5min_2026-09.csv.gz"
+  ],
+  "mainline_rows_scanned": 15563640,
+  "lane_schema": "8 groups: samples, flow, avg_occupancy, avg_speed, observed",
+  "station_sample_total_matches_lane_sum": 15563640,
+  "station_total_flow_matches_lane_flow_sum_at_0_1_tolerance": 15563640,
+  "sample_total_abs_difference_mean": 0.0,
+  "sample_total_abs_difference_max": 0.0,
+  "sample_total_mismatch_rows": 0,
+  "flow_total_abs_difference_mean": 0.0,
+  "flow_total_abs_difference_max": 0.0,
+  "flow_total_mismatch_rows_at_0_1_tolerance": 0,
+  "lane_observed_value_counts": {
+    "0": 76485987,
+    "1": 48023133
+  },
+  "candidate_density_valid_rows": 12531020,
+  "candidate_density_valid_pct": 80.5147124965625,
+  "candidate_density_mean_veh_km_lane": 9.59369983598732,
+  "candidate_density_method": "mean across lanes with samples>0 of lane_flow_veh_per_5min*12/lane_speed_kmh",
+  "candidate_density_class_counts_quality90plus": {
+    "Free": 8487311,
+    "Slight": 13800,
+    "Moderate": 24185,
+    "Severe": 8500,
+    "Missing": 0
+  },
+  "speed_only_class_counts_quality90plus": {
+    "Free": 8094617,
+    "Slight": 184575,
+    "Moderate": 199098,
+    "Severe": 55506,
+    "Missing": 0
+  },
+  "limitations": [
+    "Paper density/speed intervals overlap; severe-first precedence is explicit local policy.",
+    "The density target is a station proxy formed by averaging available per-lane densities; it is not a paper replication.",
+    "Counts are row-level descriptive counts, not t+15 classifier evaluation metrics."
+  ]
+}

@@ -27,12 +27,16 @@ def speed_proxy(speed):
                   include_lowest=True).astype("string")
 
 
-def density_proxy(flow, samples, speed_mph):
-    """Candidate vehicles/km/lane; field and lane conventions are assumptions."""
-    flow_per_sample = flow / samples.replace(0, np.nan)
-    hourly_flow = flow_per_sample * 12
-    speed_kmh = speed_mph / KMH_TO_MPH
-    return hourly_flow / speed_kmh
+def density_proxy(frame):
+    """Mean available lane density, with lane flow converted to veh/hour."""
+    lanes = range(1, 9)
+    samples = frame[[f"lane_{i}_samples" for i in lanes]].apply(pd.to_numeric, errors="coerce")
+    flow = frame[[f"lane_{i}_flow" for i in lanes]].apply(pd.to_numeric, errors="coerce")
+    speed = frame[[f"lane_{i}_avg_speed" for i in lanes]].apply(pd.to_numeric, errors="coerce")
+    samples.columns = flow.columns = speed.columns = range(8)
+    lane_density = (flow * 12) / (speed / KMH_TO_MPH)
+    eligible = samples.gt(0) & flow.notna() & speed.gt(0)
+    return lane_density.where(eligible).mean(axis=1)
 
 
 def summarize_files(paths, mainline=True):
@@ -44,15 +48,17 @@ def summarize_files(paths, mainline=True):
               ("speed_min", "speed_max", "flow_min", "flow_max", "samples_min", "samples_max")}
     ranges.update(rows=0, density_valid=0)
     for path in paths:
+        lane_cols = [f"lane_{i}_{field}" for i in range(1, 9)
+                     for field in ("samples", "flow", "avg_speed", "observed")]
         for chunk in pd.read_csv(path, compression="infer", usecols=[
-                "avg_speed", "total_flow", "samples", "percent_observed", "lane_type"],
+                "avg_speed", "total_flow", "samples", "percent_observed", "lane_type", *lane_cols],
                 chunksize=500_000, low_memory=False):
             if mainline:
                 chunk = chunk[chunk.lane_type.eq("ML")]
             speed = pd.to_numeric(chunk.avg_speed, errors="coerce")
             flow = pd.to_numeric(chunk.total_flow, errors="coerce")
             samples = pd.to_numeric(chunk.samples, errors="coerce")
-            density = density_proxy(flow, samples, speed)
+            density = density_proxy(chunk)
             states = speed_proxy(speed)
             density_band = pd.cut(density, [-np.inf, 29, 37, 50, np.inf],
                                   labels=density_bins[:-1]).astype("string")
@@ -172,34 +178,38 @@ def write_analysis(results, out):
         "The chart below shows non-free class errors from the saved deterministic 150,000-row test sample. CSV summaries include counts with error rates by direction, hour, and station. Full-holdout headline and class-recall metrics above use the all-row results JSON.", "",
         "![Sampled non-free error rates](sample_nonfree_error_rates.png)", "",
         "## Density-label sensitivity", "",
-        "The script computes a candidate density as `(total_flow / samples) × 12 / speed_km_h`, and exports raw field ranges and a density-versus-speed cross-tab. This calculation assumes meanings for flow, samples, and lanes that have not been established from an authoritative source. The diagnostic is not a validated density label.", "",
+        "The corrected schema uses eight repeating lane groups, each with samples, flow, average occupancy, average speed, and observed status. The candidate density is the mean over lanes with positive samples of lane flow × 12 divided by lane speed in km/h. Flow and sample totals are checked against the corresponding lane sums. This applies the official PeMS 5-minute field definitions; it remains a project-level station proxy because the paper's bands overlap and the paper does not specify aggregation across lanes for this cohort. See [Caltrans PeMS 5-minute field specifications](https://pems.dot.ca.gov/?dnode=pass).", "",
         "![Speed-only proxy label counts](label_candidate_counts.png)", "",
-        "Only a few hundred rows enter the candidate paper density bands 29–37, 37–50, and above 50 vehicles/km/lane, versus roughly 15 million processed mainline rows. This flags the candidate conversion or source/reference convention for resolution; it does not determine the cause. Classifier scores therefore describe agreement with the speed-only proxy only.", "",
+        "The corrected density-by-speed cross-tab and candidate density-plus-speed row counts are saved with the schema audit. These are descriptive label counts, not t+15 classifier metrics. The classification models in this report were trained and evaluated against the speed-only proxy; they were not relabeled or rescored with this candidate.", "",
         "## Conclusions", "",
         f"1. In the evaluated comparison, random forest leads macro-F1 ({scores['random_forest']['macro_f1']:.4f}) and gradient boosting leads balanced accuracy ({scores['hist_gradient_boosting']['balanced_accuracy']:.4f}).",
         "2. Strong class imbalance makes accuracy incomplete; report per-class results and choose models based on the intended metric and class costs.",
-        "3. The reference density-plus-speed labels remain unvalidated. The candidate density diagnostics preserve the evidence and assumptions without presenting them as ground truth.",
+        "3. The source lane schema and station flow/sample totals now pass full-cohort consistency checks. A separate per-lane density candidate is available for sensitivity analysis, while the overlapping state bands still require a documented local precedence and station aggregation policy before use as a distinct classifier target.",
         "4. Regression is a separate task: full-holdout gradient-boosting MAE is 1.601 mph versus persistence at 1.747 mph (8.4% lower); regression and classification scores cannot be compared directly.", "",
         "## Reproduction", "", "```powershell",
         "python scripts/review_i5_congestion_labels.py data/processed/d12_i5_2026-01_to_2026-09 `",
         "  --predictions reports/models/congestion_classifiers/i5_d12_congestion_15m_test_predictions_sample.csv",
         "```", "", "This reads saved model results and does not retrain models. Outputs are written under `reports/models/label_review/`."
     ]
-    counts_path = out / "label_candidate_counts.csv"
-    if counts_path.exists() and (out / "label_data_ranges.json").exists():
-        count_table = pd.read_csv(counts_path).set_index("category").rows
-        total_rows = int(json.loads((out / "label_data_ranges.json").read_text())["rows"])
-        candidate_rows = sum(int(count_table.get(k, 0)) for k in
-                             ("density:29-37", "density:37-50", "density:Above50"))
-        missing_density = int(count_table.get("density:Missing", 0))
-        old = next((line for line in lines if line.startswith("Only a few hundred rows enter")), None)
-        if old:
-            lines[lines.index(old)] = (
-                f"The candidate paper density bands 29–37, 37–50, and above 50 contain {candidate_rows:,} rows "
-                f"combined, out of {total_rows:,} scanned mainline rows; {missing_density:,} rows have no "
-                "calculable density under this conversion. This flags the candidate conversion or "
-                "source/reference convention for resolution; it does not determine the cause. Classifier "
-                "scores therefore describe agreement with the speed-only proxy only.")
+    validation_path = out / "pems_schema_density_validation.json"
+    if validation_path.exists():
+        audit = json.loads(validation_path.read_text(encoding="utf-8"))
+        candidate = audit["candidate_density_class_counts_quality90plus"]
+        detail = (f"The full matched-mainline scan checked {audit['mainline_rows_scanned']:,} rows. "
+                  f"Station samples exactly matched the lane-sample sum on "
+                  f"{audit['station_sample_total_matches_lane_sum']:,} rows; station total flow matched "
+                  f"the sum of lane flows within 0.1 on "
+                  f"{audit['station_total_flow_matches_lane_flow_sum_at_0_1_tolerance']:,} rows. "
+                  f"The corrected candidate density was calculable for {audit['candidate_density_valid_rows']:,} "
+                  f"rows. Among rows meeting the 90% observed rule, the candidate severe-first counts were "
+                  f"Free {candidate['Free']:,}, Slight {candidate['Slight']:,}, "
+                  f"Moderate {candidate['Moderate']:,}, Severe {candidate['Severe']:,}, "
+                  f"Missing {candidate['Missing']:,}. These are row-level counts, not eligible t+15 windows.")
+        anchor = "The corrected density-by-speed cross-tab and candidate density-plus-speed row counts are saved with the schema audit."
+        idx = next((i for i, line in enumerate(lines) if line.startswith(anchor)), None)
+        if idx is not None:
+            lines[idx] = detail
+            lines[idx+1:idx+1] = ["", "![Candidate density-plus-speed label counts](pems_density_validated_schema_counts.png)", ""]
     (out / "phase3_analysis.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

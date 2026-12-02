@@ -28,7 +28,7 @@ Reproduce the station comparison with `python scripts/validate_d12_station_inven
 
 Run the initial model with `python scripts/train_i5_d12_speed_forecast.py`. See `reports/models/i5_d12_speed_forecast_model_card.md` for target, quality rule, split, metrics, and limitations; sampled held-out predictions and the fitted model are saved under `reports/models/`.
 
-Run the separate 15-minute congestion classification experiment with `python scripts/train_i5_d12_congestion_classifiers.py`. The script rebuilds eligible windows directly from the processed monthly data and does not import the speed-regression trainer. It trains persistence, Logistic Regression, Random Forest, and HistGradientBoosting classifiers on the same features, cohort, quality rule, and chronological splits. Results and each fitted estimator are written under `reports/models/congestion_classifiers/`. The paper's speed bands overlap and also depend on density; this run uses an explicitly documented speed-only proxy with severe-first precedence. Treat its scores as exploratory until the label definition is validated against PeMS measurement conventions.
+Run the separate 15-minute congestion classification experiment with `python scripts/train_i5_d12_congestion_classifiers.py`. The script rebuilds eligible windows directly from the processed monthly data and does not import the speed-regression trainer. It trains persistence, Logistic Regression, Random Forest, and HistGradientBoosting classifiers on the same features, cohort, quality rule, and chronological splits. Results and each fitted estimator are written under `reports/models/congestion_classifiers/`. The current scores are for an explicitly documented speed-only proxy with severe-first precedence. A corrected density sensitivity is now available, but the paper's speed/density bands overlap and still require a documented local station aggregation policy before training a separate density-plus-speed classifier.
 
 See `reports/models/checkpoints.md` for completed modeling milestones and the next evaluation and labeling checkpoints.
 
@@ -39,7 +39,15 @@ python scripts/review_i5_congestion_labels.py data/processed/d12_i5_2026-01_to_2
   --predictions reports/models/congestion_classifiers/i5_d12_congestion_15m_test_predictions_sample.csv
 ```
 
-This scans the processed monthly files in chunks, derives the candidate density-versus-speed cross-tab and field ranges, computes prediction-sample error slices by direction/hour/station, and generates comparison figures from saved all-row metrics. It does not retrain models. Sample-based slices and full-holdout metrics are labeled separately; the density calculation remains a sensitivity diagnostic pending source-field convention validation.
+This scans the processed monthly files in chunks, derives the lane-level density-versus-speed cross-tab, computes prediction-sample error slices by direction/hour/station, and generates comparison figures from saved all-row metrics. It does not retrain models. Sample-based slices and full-holdout metrics are labeled separately.
+
+Validate the 5-minute lane schema and recompute the complete density sensitivity with:
+
+```powershell
+python scripts/validate_pems_density_conventions.py data/processed/d12_i5_2026-01_to_2026-09
+```
+
+The audit checks station `samples` and `total_flow` against the corrected eight groups of five lane fields, and calculates a documented candidate mean lane density. The current classifier scores still refer only to the speed-only proxy.
 
 The full holdout error review is `reports/models/i5_d12_forecast_error_review.md`; subgroup metrics, the largest-error table, and the reproducible evaluator are saved alongside it.
 

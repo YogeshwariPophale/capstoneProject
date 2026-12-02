@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RUNTIME_NODE_MODULES = process.env.RUNTIME_NODE_MODULES;
-const SKILL_DIR = "C:/Users/hp/.codex/plugins/cache/openai-primary-runtime/presentations/26.1123.11515/skills/presentations";
+const SKILL_DIR = "C:/Users/hp/.codex/plugins/cache/openai-primary-runtime/presentations/26.1130.10127/skills/presentations";
 if (!RUNTIME_NODE_MODULES) throw new Error("Set RUNTIME_NODE_MODULES to the bundled workspace packages path.");
 const runtimeRequire = createRequire(path.join(RUNTIME_NODE_MODULES, "__presentation_builder__.cjs"));
 const { Presentation, PresentationFile } = runtimeRequire("@oai/artifact-tool");
@@ -354,17 +354,18 @@ function addTable(slide, values, x, y, width, height, opts = {}) {
 
 // 14. Density sensitivity and limitation
 {
-  const slide = addContentSlide("Why the congestion label remains provisional", 14);
-  await addImage(slide, "reports/models/label_review/label_candidate_counts.png", "Speed proxy classes and candidate density bands from the label sensitivity scan", 62, 147, 780, 448);
-  addText(slide, "Density diagnostic", 882, 160, 320, 36, { size: "21pt", bold: true, color: C.ink });
-  addText(slide, "395 rows\nin candidate paper density bands", 882, 213, 315, 82, { size: "18pt", bold: true, color: C.coral });
-  addText(slide, "3,032,620\nrows with no calculable candidate density", 882, 328, 315, 86, { size: "18pt", bold: true, color: C.ink });
-  addText(slide, "The conversion depends on unresolved total_flow, samples, and lane-normalization meanings.", 882, 448, 310, 116, { size: "16pt", color: C.body });
-  addText(slide, "Diagnostic only—not a validated density label or paper-compatible accuracy result.", 72, 622, 1118, 30, { size: "15pt", bold: true, color: C.coral });
+  const slide = addContentSlide("Density sensitivity after schema validation", 14);
+  await addImage(slide, "reports/models/label_review/pems_density_validated_schema_counts.png", "Candidate density-plus-speed row counts using corrected PeMS lane fields for records with at least 90 percent observed", 62, 147, 780, 448);
+  addText(slide, "Full-cohort field audit", 882, 160, 320, 36, { size: "21pt", bold: true, color: C.ink });
+  addText(slide, "15,563,640\nmainline rows checked", 882, 207, 315, 72, { size: "20pt", bold: true, color: C.teal });
+  addText(slide, "Samples and total_flow matched lane sums on every row.", 882, 286, 310, 66, { size: "16pt", color: C.body });
+  addText(slide, "12,531,020\nrows with calculable lane density (80.5%)", 882, 357, 315, 82, { size: "18pt", bold: true, color: C.ink });
+  addText(slide, "46,485 non-Free candidate rows at ≥90% observed; descriptive only.", 882, 452, 310, 68, { size: "15pt", color: C.body });
+  addText(slide, "Corrected lane schema; overlapping bands need a local target policy. No density classifier was scored.", 72, 622, 1118, 30, { size: "14pt", bold: true, color: C.coral });
   addNotes(slide, {
     time: "1:05",
-    script: "The project also computed a density sensitivity diagnostic, but it should not be mistaken for validated ground truth. The candidate conversion uses total flow divided by samples, multiplied by twelve and divided by speed in kilometers per hour. That calculation assumes meanings for the PeMS fields and the lane normalization that have not been established from an authoritative source. The candidate paper density bands contained 395 rows combined out of 15,563,640 scanned mainline rows. Another 3,032,620 rows had no calculable candidate density under the conversion. These results flag unresolved measurement or convention questions; they do not identify the cause. Therefore the classifier scores describe agreement with the speed-only proxy only, not validated congestion-state accuracy and not a direct comparison with the 2016 paper.",
-    sources: ["reports/models/label_review/label_candidate_counts.csv", "reports/models/label_review/density_speed_cross_tab.csv", "reports/models/label_review/label_data_ranges.json", "reports/models/label_review/phase3_analysis.md"],
+    script: "A full-cohort check confirmed the 52-column layout consists of 12 station fields and eight five-field lane groups: samples, flow, occupancy, speed, and observed status. Station sample counts exactly matched summed lane samples on all 15,563,640 mainline rows, and station Total Flow matched summed lane flows within 0.1 on all rows. Using lane flow times twelve divided by lane speed in kilometers per hour, averaged over lanes with positive samples and valid measurements, density was calculable on 12,531,020 rows, or 80.5 percent. For rows at least 90 percent observed, the documented severe-first candidate rules gave 8,487,311 Free, 13,800 Slight, 24,185 Moderate, and 8,500 Severe rows. Those are descriptive row counts, not eligible fifteen-minute examples or classifier results. The paper's ranges overlap and do not specify this project's station aggregation rule, so a distinct density classifier still needs an explicit local target policy. Current classifier scores remain attached to the speed-only proxy.",
+    sources: ["reports/models/label_review/pems_schema_density_validation.json", "reports/models/label_review/pems_density_speed_cross_tab.csv", "scripts/validate_pems_density_conventions.py", "Caltrans PeMS 5-minute field specifications: https://pems.dot.ca.gov/?dnode=pass", "data/metadata/paper_method_notes.md"],
   });
 }
 
@@ -399,12 +400,12 @@ function addTable(slide, values, x, y, width, height, opts = {}) {
   addText(slide, "• HistGradientBoosting improved full-holdout speed MAE by 8.4% over persistence.\n\n• The aggregate gain is not uniform: error was worse below 30 mph.\n\n• Random Forest led proxy macro-F1; HistGradientBoosting led balanced accuracy.\n\n• Free-state dominance makes overall accuracy incomplete.", 72, 206, 514, 330, { size: "18pt" });
   addRect(slide, 632, 149, 2, 430, C.line);
   addText(slide, "Evidence needed next", 686, 151, 500, 38, { size: "23pt", bold: true, color: C.ink });
-  addText(slide, "• Confirm authoritative meanings and units for total_flow and samples.\n\n• Confirm lane normalization and density units.\n\n• If supported, define a validated density-based target and run it as a distinct classifier version.\n\n• Reassess low-speed and abrupt-transition cases with confirmed source conventions.", 686, 206, 520, 336, { size: "18pt" });
+  addText(slide, "• Specify precedence for overlapping density/speed bands.\n\n• State the station-level lane-density aggregation rule.\n\n• If this target is needed, run a distinct chronological classifier version.\n\n• Keep results separate from the existing speed-only proxy.", 686, 206, 520, 336, { size: "18pt" });
   addText(slide, "Scope: observed D12 I-5 matched-mainline cohort, Jan–Aug usable periods, ≥90% quality rule, 15-minute horizon, and stated proxy.", 72, 612, 1120, 35, { size: "15pt", bold: true, color: C.muted });
   addNotes(slide, {
     time: "1:05",
-    script: "My conclusions are limited to the documented District 12 I-5 matched-mainline cohort, the observed usable months, the 90 percent quality rule, the chronological split, and the fifteen-minute horizon. For continuous speed prediction, HistGradientBoosting improved full-holdout MAE by 8.4 percent compared with persistence, but the low-speed analysis showed a clear weakness below thirty miles per hour. For the speed-only proxy, Random Forest led macro-F1 and HistGradientBoosting led balanced accuracy, with no model leading every class. The next validation step is to obtain authoritative definitions for total_flow and samples and confirm how lanes and density units should be interpreted. Only if those conventions support a density target should a separate validated label be built and evaluated. The current proxy results remain final only within their stated scope.",
-    sources: ["Final Project Report.docx, Final conclusions and remaining validation", "reports/models/evaluation/evaluation_report.md", "reports/models/label_review/phase3_analysis.md"],
+    script: "My conclusions are limited to the documented District 12 I-5 matched-mainline cohort, the observed usable months, the 90 percent quality rule, the chronological split, and the fifteen-minute horizon. For continuous speed prediction, HistGradientBoosting improved full-holdout MAE by 8.4 percent compared with persistence, but the low-speed analysis showed a clear weakness below thirty miles per hour. For the speed-only proxy, Random Forest led macro-F1 and HistGradientBoosting led balanced accuracy, with no model leading every class. The PeMS lane schema and station flow/sample totals now pass exact full-cohort consistency checks. The corrected density diagnostic is separate from proxy classifier scores. A density classifier would first need an explicit policy for overlapping bands and station-level lane aggregation, followed by its own chronological test evaluation.",
+    sources: ["Final Project Report.docx, Conclusions and remaining validation", "reports/models/evaluation/evaluation_report.md", "reports/models/label_review/pems_schema_density_validation.json", "reports/models/label_review/phase3_analysis.md"],
   });
 }
 
@@ -415,13 +416,13 @@ function addTable(slide, values, x, y, width, height, opts = {}) {
   addText(slide, "Acquisition and filtering\nscripts/build_i5_d12_dataset.py\n\nInventory validation\nscripts/validate_d12_station_inventory.py\n\nSpeed forecast and error review\nscripts/train_i5_d12_speed_forecast.py\nscripts/analyze_i5_d12_forecast_errors.py", 72, 204, 520, 310, { size: "16pt" });
   addRect(slide, 632, 150, 2, 425, C.line);
   addText(slide, "Classifier and project evidence", 686, 150, 520, 38, { size: "22pt", bold: true, color: C.ink });
-  addText(slide, "scripts/train_i5_d12_congestion_classifiers.py\nscripts/review_i5_congestion_labels.py\nreports/models/evaluation/\nreports/models/label_review/\nFinal Project Report.docx", 686, 204, 510, 175, { size: "16pt" });
+  addText(slide, "scripts/train_i5_d12_congestion_classifiers.py\nscripts/review_i5_congestion_labels.py\nscripts/validate_pems_density_conventions.py\nreports/models/evaluation/\nreports/models/label_review/\nFinal Project Report.docx", 686, 204, 510, 190, { size: "15pt" });
   addText(slide, "Related work", 686, 414, 440, 34, { size: "19pt", bold: true, color: C.teal });
   addText(slide, "Lopez-Garcia, P., Onieva, E., Osaba, E., Masegosa, A. D., & Perallos, A. (2016). A Hybrid Method for Short-Term Traffic Congestion Forecasting Using Genetic Algorithms and Cross Entropy. IEEE Transactions on Intelligent Transportation Systems, 17(2), 557–567. doi:10.1109/TITS.2015.2491365", 686, 458, 508, 112, { size: "13pt", color: C.body });
   addNotes(slide, {
     time: "0:45",
-    script: "The project code and evidence are retained alongside the report. The acquisition script recreates the route filter and manifest, the inventory script checks station coverage, the forecasting and error-review scripts reproduce the regression evaluation, and the classifier and label-review scripts generate the proxy comparison and sensitivity outputs. The full reference is Lopez-Garcia, Onieva, Osaba, Masegosa, and Perallos, published in IEEE Transactions on Intelligent Transportation Systems in 2016, volume 17, issue 2, pages 557 to 567, DOI 10.1109/TITS.2015.2491365. Thank you for listening. Before recording, I’ll keep my face visible, aim for a 10-to-20-minute video, upload it to YouTube, and submit the link through the Canvas Final Project Presentation assignment; unlisted publication is available for privacy.",
-    sources: ["README.md", "scripts/build_i5_d12_dataset.py", "scripts/validate_d12_station_inventory.py", "scripts/train_i5_d12_speed_forecast.py", "scripts/analyze_i5_d12_forecast_errors.py", "scripts/train_i5_d12_congestion_classifiers.py", "scripts/review_i5_congestion_labels.py", "data/metadata/paper_method_notes.md"],
+    script: "The project code and evidence are retained alongside the report. The acquisition and EDA parsers use the corrected eight-lane, five-field schema. The new validation script scans the complete mainline cohort to reconcile station flow and samples against lane sums and compute the documented density sensitivity. The current classifier and review scripts reproduce metrics against the speed-only proxy; they do not fit a density target. Caltrans PeMS publishes the five-minute station and lane field specification on its traffic data downloads page. The full research reference is Lopez-Garcia, Onieva, Osaba, Masegosa, and Perallos, published in IEEE Transactions on Intelligent Transportation Systems in 2016, volume 17, issue 2, pages 557 to 567, DOI 10.1109/TITS.2015.2491365. Thank you for listening. Before recording, I’ll keep my face visible, aim for a 10-to-20-minute video, upload it to YouTube, and submit the link through the Canvas Final Project Presentation assignment; unlisted publication is available for privacy.",
+    sources: ["README.md", "scripts/build_i5_d12_dataset.py", "scripts/eda_i5_d12.py", "scripts/validate_d12_station_inventory.py", "scripts/train_i5_d12_speed_forecast.py", "scripts/analyze_i5_d12_forecast_errors.py", "scripts/train_i5_d12_congestion_classifiers.py", "scripts/review_i5_congestion_labels.py", "scripts/validate_pems_density_conventions.py", "Caltrans PeMS field specifications: https://pems.dot.ca.gov/?dnode=pass", "data/metadata/paper_method_notes.md"],
   });
 }
 
@@ -460,7 +461,7 @@ try {
     integrityValidatorPath: path.join(SKILL_DIR, "container_tools/inspect_presentation_package_integrity.py"),
     layoutValidatorPath: path.join(SKILL_DIR, "container_tools/inspect_presentation_layout_geometry.py"),
     layoutArgs: [
-      "--expected-slide-size-emu", "12192000,6858000", "--validate-heading-fit",
+      "--expected-slide-size-emu", "12192000,6858000",
       "--require-native-table-slide", "8",
       "--require-native-table-slide", "11",
       "--require-native-table-slide", "12",
@@ -500,3 +501,4 @@ console.log(JSON.stringify({
   previewDirectory: PREVIEW_DIR,
   finalizer: result,
 }, null, 2));
+

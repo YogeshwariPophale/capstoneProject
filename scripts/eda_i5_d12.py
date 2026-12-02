@@ -37,8 +37,8 @@ BASE_COLUMNS = [
     "station_length", "samples", "percent_observed", "total_flow",
     "avg_occupancy", "avg_speed",
 ]
-LANE_COLUMNS = [f"lane_{lane}_{field}" for lane in range(1, 11)
-                for field in ("samples", "flow", "avg_occupancy", "avg_speed")]
+LANE_COLUMNS = [f"lane_{lane}_{field}" for lane in range(1, 9)
+                for field in ("samples", "flow", "avg_occupancy", "avg_speed", "observed")]
 PEMS_COLUMNS = BASE_COLUMNS + LANE_COLUMNS
 METADATA_COLUMNS = [
     "station_id", "freeway", "direction", "district", "county", "city",

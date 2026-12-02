@@ -42,17 +42,20 @@ The chart below shows non-free class errors from the saved deterministic 150,000
 
 ## Density-label sensitivity
 
-The script computes a candidate density as `(total_flow / samples) × 12 / speed_km_h`, and exports raw field ranges and a density-versus-speed cross-tab. This calculation assumes meanings for flow, samples, and lanes that have not been established from an authoritative source. The diagnostic is not a validated density label.
+The corrected schema uses eight repeating lane groups, each with samples, flow, average occupancy, average speed, and observed status. The candidate density is the mean over lanes with positive samples of lane flow × 12 divided by lane speed in km/h. Flow and sample totals are checked against the corresponding lane sums. This applies the official PeMS 5-minute field definitions ([Caltrans specification](https://pems.dot.ca.gov/?dnode=pass)); it remains a project-level station proxy because the paper's bands overlap and the paper does not specify aggregation across lanes for this cohort.
 
 ![Speed-only proxy label counts](label_candidate_counts.png)
 
-The candidate paper density bands 29–37, 37–50, and above 50 contain 395 rows combined, out of 15,563,640 scanned mainline rows; 3,032,620 rows have no calculable density under this conversion. This flags the candidate conversion or source/reference convention for resolution; it does not determine the cause. Classifier scores therefore describe agreement with the speed-only proxy only.
+The full matched-mainline scan checked 15,563,640 rows. Station samples exactly matched the lane-sample sum on 15,563,640 rows; station total flow matched the sum of lane flows within 0.1 on 15,563,640 rows. The corrected candidate density was calculable for 12,531,020 rows. Among rows meeting the 90% observed rule, the candidate severe-first counts were Free 8,487,311, Slight 13,800, Moderate 24,185, Severe 8,500, Missing 0. These are row-level counts, not eligible t+15 windows.
+
+![Candidate density-plus-speed label counts](pems_density_validated_schema_counts.png)
+
 
 ## Conclusions
 
 1. In the evaluated comparison, random forest leads macro-F1 (0.7273) and gradient boosting leads balanced accuracy (0.7974).
 2. Strong class imbalance makes accuracy incomplete; report per-class results and choose models based on the intended metric and class costs.
-3. The reference density-plus-speed labels remain unvalidated. The candidate density diagnostics preserve the evidence and assumptions without presenting them as ground truth.
+3. The source lane schema and station flow/sample totals now pass full-cohort consistency checks. A separate per-lane density candidate is available for sensitivity analysis, while the overlapping state bands still require a documented local precedence and station aggregation policy before use as a distinct classifier target.
 4. Regression is a separate task: full-holdout gradient-boosting MAE is 1.601 mph versus persistence at 1.747 mph (8.4% lower); regression and classification scores cannot be compared directly.
 
 ## Reproduction

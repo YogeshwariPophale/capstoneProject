@@ -1,6 +1,6 @@
 # Modeling checkpoints
 
-Updated: November 24, 2026
+Updated: December 2, 2026
 
 This log records completed modeling milestones and the criteria for advancing to the next one.
 
@@ -77,9 +77,11 @@ This log records completed modeling milestones and the criteria for advancing to
 - Added `scripts/review_i5_congestion_labels.py` to reproduce classifier metric plots, class-recall plots, sample error summaries by direction/hour/station, raw-field ranges, and a candidate density-versus-speed cross-tab. The script reads saved model outputs and processed files; it does not retrain models.
 - Full-holdout comparison: Random Forest has highest macro-F1 (0.7273); HistGradientBoosting has highest balanced accuracy (0.7974). Best class recall is Persistence for Free (0.9908), HistGradientBoosting for Slight (0.6545) and Severe (0.8530), and Random Forest for Moderate (0.7493).
 - The deterministic 150,000-row test sample now has error slices by direction, hour, and station, with counts and error rates. These are labeled as sample-based; classifier headline metrics remain all-row holdout metrics.
-- The candidate density conversion yields 395 rows in the paper's 29–37, 37–50, and >50 vehicles/km/lane bands, out of 15,563,640 scanned rows; 3,032,620 rows have no calculable candidate density. This flags unresolved field units/lane conventions and is not evidence of validated density labels.
+- Corrected the 52-column schema to 12 station fields plus eight groups of five lane fields (samples, flow, occupancy, speed, observed), consistent with the Caltrans PeMS 5-minute field specifications. The prior ten-groups-of-four labels were incorrect; station-level speed models used only the unaffected station fields.
+- Full matched-mainline audit: all 15,563,640 rows had station sample counts equal to the lane-sample sum and station Total Flow equal to the lane-flow sum within 0.1. The corrected per-lane density diagnostic is calculable on 12,531,020 rows (80.5%). For rows with at least 90% observed, its severe-first candidate counts are Free 8,487,311; Slight 13,800; Moderate 24,185; Severe 8,500.
+- These are row-level sensitivity counts, not t+15 classifier results. The density task remains separate because the paper's state intervals overlap and its paper-specific aggregation policy is not fully specified for this project's station cohort.
 - Added the generated results and conclusions report at `reports/models/label_review/phase3_analysis.md` and figures/CSVs alongside it.
 
-**Remaining external dependency:** obtain authoritative PeMS definitions for `total_flow` and `samples` and confirm the lane normalization before claiming reference-compatible density-plus-speed labels. Current classifier conclusions apply to the documented speed-only proxy.
+**Remaining evaluation decision:** document a local precedence for overlapping state bands and a station-level aggregation rule before training a distinct density-plus-speed classifier. Current classifier conclusions apply to the documented speed-only proxy; no density-label classifier score is claimed.
 
 **Evidence:** `reports/models/label_review/phase3_analysis.md`, `density_speed_cross_tab.csv`, `label_data_ranges.json`, classifier metric and class-recall figures, direction/hour/station error CSVs, and the reproducible review script.
