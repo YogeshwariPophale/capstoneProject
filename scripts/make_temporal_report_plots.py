@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed" / "d12_i5_2026-01_to_2026-09"
 OUT = ROOT / "reports" / "eda" / "report_figures"
 OUT.mkdir(parents=True, exist_ok=True)
-MONTHS = [f"2026-{m:02d}" for m in range(1, 10)]
+MONTHS = [f"2026-{m:02d}" for m in range(1, 9)]
 COLS = ["timestamp", "direction", "lane_type", "percent_observed", "total_flow", "avg_occupancy", "avg_speed"]
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9,
@@ -81,8 +81,8 @@ def main() -> None:
     axes[0, 0].legend(frameon=False, fontsize=8)
     fig.supxlabel("Hour of day")
     fig.supylabel("Mean speed (mph), records with % observed ≥ 90")
-    fig.suptitle("Hourly speed profiles across all available months", y=1.01, fontsize=15)
-    fig.text(.5, .005, "All lane/station types included. Missing days remain missing; September has low completeness.",
+    fig.suptitle("Hourly speed profiles, January-August", y=1.01, fontsize=15)
+    fig.text(.5, .005, "All lane/station types included. Missing days remain missing; September is excluded.",
              ha="center", fontsize=8, color="#555")
     fig.tight_layout(rect=(.02, .025, 1, .98))
     fig.savefig(OUT / "05_all_months_hourly_speed_profiles.png", bbox_inches="tight", facecolor="white")
@@ -119,7 +119,7 @@ def main() -> None:
         lambda x: np.average(x["speed"], weights=x["speed_n"]), include_groups=False
     ).rename("speed").reset_index()
     wide = daily.pivot(index="hour", columns="date", values="speed")
-    full_dates = pd.date_range("2026-01-01", "2026-09-30", freq="D")
+    full_dates = pd.date_range("2026-01-01", "2026-08-31", freq="D")
     wide = wide.reindex(index=range(24), columns=full_dates)
     fig, ax = plt.subplots(figsize=(15, 6))
     sns.heatmap(wide, ax=ax, cmap="RdYlGn", vmin=45, vmax=70, mask=wide.isna(),
@@ -133,7 +133,7 @@ def main() -> None:
         ax.axvline(idx, color="black", linewidth=.55, alpha=.8)
         ax.text(idx + 1, -0.6, date.strftime("%b"), ha="left", va="center", fontsize=8, clip_on=False)
     ax.invert_yaxis()
-    fig.text(.5, .005, "Dates run from January through September; blank areas reflect missing or non-qualifying dates.",
+    fig.text(.5, .005, "Dates run from January through August; blank areas reflect missing or non-qualifying dates.",
              ha="center", fontsize=8, color="#555")
     fig.tight_layout(rect=(0, .025, 1, 1))
     fig.savefig(OUT / "07_daywise_hourly_speed_heatmap.png", bbox_inches="tight", facecolor="white")
@@ -149,7 +149,7 @@ def main() -> None:
                 xticklabels=2, yticklabels=["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
     ax.set_xlabel("Hour of day")
     ax.set_ylabel("")
-    ax.set_title("Typical speed by weekday and hour — all available months")
+    ax.set_title("Typical speed by weekday and hour — January-August")
     fig.text(.5, .005, "Records are pooled across months and lane/station types; incomplete-date coverage can affect averages.",
              ha="center", fontsize=8, color="#555")
     fig.tight_layout(rect=(0, .025, 1, 1))

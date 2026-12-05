@@ -1,0 +1,41 @@
+{
+  "cohort": "matched District 12 I-5 ML stations, both directions",
+  "period": "2026-01 through 2026-08",
+  "source_rows": 14371320,
+  "rows_percent_observed_ge90_and_speed_valid": 8422599,
+  "station_count": 230,
+  "thresholds_mph": [
+    30,
+    35,
+    40,
+    50
+  ],
+  "qualified_threshold_counts": {
+    "30": 97848,
+    "35": 167004,
+    "40": 255150,
+    "50": 437628
+  },
+  "speed_flow_occupancy_correlations_sample_every_20th_qualified_row": {
+    "speed": {
+      "speed": 1.0,
+      "flow": -0.3696321755003749,
+      "occupancy": -0.7737203049161261
+    },
+    "flow": {
+      "speed": -0.3696321755003749,
+      "flow": 1.0,
+      "occupancy": 0.7418344603990384
+    },
+    "occupancy": {
+      "speed": -0.7737203049161261,
+      "flow": 0.7418344603990384,
+      "occupancy": 1.0
+    }
+  },
+  "episodes_le35_count": 20652,
+  "episodes_le35_at_least_15min": 12085,
+  "episodes_le35_median_minutes": 15.0,
+  "episodes_le35_p90_minutes": 120.0,
+  "episodes_le35_max_minutes": 850
+}

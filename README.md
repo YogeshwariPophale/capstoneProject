@@ -32,6 +32,8 @@ Run the separate 15-minute congestion classification experiment with `python scr
 
 See `reports/models/checkpoints.md` for completed modeling milestones and the next evaluation and labeling checkpoints.
 
+Reproduce the January-August, quality-filtered mainline temporal, hotspot, low-speed episode, and speed-flow-occupancy summaries with `python scripts/summarize_i5_mainline_eda.py`. Outputs are written to `reports/eda/overview/mainline_jan_aug_*`.
+
 The Phase 3 follow-up report is `reports/models/label_review/phase3_analysis.md`. Regenerate its evidence and figures with:
 
 ```powershell
@@ -87,4 +89,4 @@ Lopez-Garcia, P., Onieva, E., Osaba, E., Masegosa, A. D., & Perallos, A. (2016).
 
 ## Final project report
 
-The expanded, editable project report is [Final Project Report.docx](Final%20Project%20Report.docx). It documents the acquisition and filtering phases, exploratory analysis, model setup, validation and test results, error reviews, limitations, and evidence-based conclusions. Rebuild it from the project template and saved analysis outputs with `python scripts/build_final_project_report.py`. The report keeps figures as standalone visuals and maps each phase to its source code and evidence files.
+The final submission report is [Final_Project_Report_corrected.docx](Final_Project_Report_corrected.docx). It documents the acquisition and filtering phases, exploratory analysis, model setup, validation and test results, error reviews, limitations, and evidence-based conclusions. The earlier generated report is retained as [Final Project Report.docx](Final%20Project%20Report.docx). Rebuild the generated report from the project template and saved analysis outputs with `python scripts/build_final_project_report.py`.
